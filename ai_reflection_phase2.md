@@ -1,9 +1,10 @@
-# Midpoint Reflection – Phase 2: Experience with Generative AI
+# Final AI Reflection – Phase 2: Experience with Generative AI
 
-## AI-assisted Subgroup Members
+## AI-assisted Subgroup Members (Phase 2)
 
+Subgroup 1:
 - **Student 1:** Tragler Thomas k12111171
-- **Student 2:** TODO!
+- **Student 2:** Elias Foramitti k11917423
 
 ## 1. Introduction
 
