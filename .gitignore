@@ -2,6 +2,8 @@
 subgroup_1/datasets
 subgroup_1/model
 subgroup_1/own
+subgroup_1/__pycache__
 datasets
 model
 own
+__pycache__
