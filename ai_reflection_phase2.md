@@ -2,7 +2,7 @@
 
 ## AI-assisted Subgroup Members
 
-- **Student 1:** Todo!
+- **Student 1:** Tragler Thomas k12111171
 - **Student 2:** TODO!
 
 ## 1. Introduction
