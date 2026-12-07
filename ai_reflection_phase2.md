@@ -1,64 +1,58 @@
-# Midpoint Reflection – Phase I: Experience with Generative AI
+# Midpoint Reflection – Phase 2: Experience with Generative AI
 
 ## AI-assisted Subgroup Members
 
-- **Student 1:** Maria Boukhalfa Bennai  K12527614
-- **Student 2:** Moncef Zakaria Belaid  K12455347
+- **Student 1:** Todo!
+- **Student 2:** TODO!
 
 ## 1. Introduction
 
-During Phase I, our subgroup worked with Generative AI to investigate the behaviour of BiomedCLIP, a biomedical vision-language model, using radiological images.
+During Phase 2, our subgroup used Generative AI to exchange ideas about potential experiments, discuss how to implement them, and make modifications to the generated experiments. We also used GenAI to help us understand or find possible explanations for specific phenomena.
 
-Our project focuses on two main tasks: zero-shot image classification and text-to-image retrieval. We worked with the ROCOv2 and BoghdadyJR/radiology datasets.
+Compared to Group2, we used GenAI less as a tool for understanding the model, dataset and visualizations, as we had already done most of that work in Phase 1. Instead, we used it primarily as a tool for implementing more complex visualizations.
 
-Throughout this phase, we used ChatGPT and Claude.ai as supporting tools during the different stages of the project, from understanding the theoretical background to implementing and exploring our experiments.
+## 2. Generative AI as a Brainstorming Tool
 
-## 2. How Generative AI Supported Our Work
+One of the most surprisingly useful applications of GenAI was using it as a brainstorming tool. Since we did not have to explain the model, dataset, or our previous work from Phase 1 explicitly, we could simply use our midpoint notebook, including our comments, thoughts, and ideas, as context for Claude. This allowed it to immediately start generating new ideas that complemented our existing work.
+This also worked well with GitHub Copilot, as it had access to the entire project as context and understood many of its details, as well as the findings from Phase 1.
 
-One of our first challenges was understanding the project itself, including the model, the datasets, and the experimental objectives.
+This allowed us to easily generate new ideas for experiments and visualizations by simply providing our experiments so far, explaining our expectations for Phase 2, and asking a simple question such as: "Give me some ideas for what we could do in Phase 2?"
 
-We used ChatGPT and Claude.ai to clarify the architecture of BiomedCLIP, understand the role of its image and text encoders, and learn how image and text embeddings are compared using similarity scores.
+To our surprise, this worked very well, and we received many new ideas for experiments.
 
-We also asked questions about the datasets to understand their structure and the differences between image captions, medical concepts, and modality labels.
+## 3. Prototyping and Choosing Visualization Ideas
 
-During implementation, we used AI to explain unfamiliar Python code, answer technical questions, and help us understand errors and possible solutions.
+This approach resulted in a very long list of ideas. Some had already been mentioned in our Phase 1 notes as potential future work, while others were completely new.
 
+With this list of ideas and their generated prototype visualizations, we could then select the most interesting ones, add our own ideas, and investigate the phenomena shown in these visualizations in more detail.
 
-## 3. Support During the Experiments
+This approach introduced new experiment ideas that we had not thought of beforehand but that fit nicely into our overall story. We also did not have to spend time thinking about how to implement every single idea. Instead, we could focus on whether the visualization helped us explore the model and support our story.
 
-Our subgroup implemented two main experiments with BiomedCLIP.
+## 4. Generating Powerful Visualizations via GenAI
 
-The first experiment focused on zero-shot modality classification using ROCOv2. We evaluated the model on a balanced subset of 238 radiology images belonging to six modality classes. The notebook reported an accuracy of 91.6% and a macro-F1 score of 91.7%. We also investigated prompt sensitivity by comparing different text prompt formulations. The results showed that using full modality names increased accuracy to 96.2%, while a radiology-specific template achieved 95.4%.
+A particularly useful application for us was using GenAI to generate complex, interactive visualizations. In Phase 1, as well as in the group without AI assistance, we had to rely on static visualizations.
 
-The second experiment focused on text-to-image retrieval. We used a gallery of 1,000 validation images and evaluated 500 original captions as text queries. The notebook reported a Mean Reciprocal Rank of 0.717, a median rank of 1, and a mean rank of 5.6. We also investigated incorrect retrievals and examined whether the retrieved images had the same modality as the target images.
+With GenAI, we were able to create more complex and interactive visualizations that allowed us to explore the model in a much more hands-on way than in Phase 1.
 
-Generative AI supported our understanding of these experiments by explaining the concepts, helping us understand the implementation, and answering questions about evaluation metrics and code.
-
-## 4. Benefits of Generative AI During Implementation
-
-One particularly useful aspect was using our own pseudocode to describe the logic of an experiment and asking ChatGPT or Claude.ai to transform it into a more complete Python implementation.
-
-The generated code could include additional functions, data-processing steps, evaluation procedures, and visualizations. This helped us explore more sophisticated implementations than our initial pseudocode.
-
-However, we also needed to review the generated code, understand its structure, and test whether it correctly implemented our intended approach.
+We do not think we would have been able to implement an interactive visualization combining multiple visualization techniques and clustering within the timeframe of this course without GenAI.
 
 ## 5. Limitations and Critical Evaluation
 
-Our experiments also highlighted the importance of interpreting results carefully.
+While the visualizations generated initially often looked nice, it was not always clear what they actually showed.
+When a visualization was particularly demanding (e.g., generating saliency maps for all images in the dataset), GenAI often used only small subsets of the dataset without clearly stating this.
+In one case, GenAI even created its own mock dataset because it could not get the visualization to work with the actual dataset.
+Therefore, we had to be careful and verify what each visualization was actually showing.
 
-For example, the classification notebook showed that changing the wording of text prompts influenced the model's accuracy. This demonstrated that the choice of prompts is an important factor in zero-shot classification.
+AI-generated code was often overly complex and difficult to follow. As a result, it was sometimes much easier to fix errors by providing additional prompts than by debugging the code ourselves. This left us with some parts of the code where we knew that the input data was correct and the output seemed correct, but the internal workings remained somewhat of a black box.
 
-In the retrieval experiment, we also considered a possible limitation related to overlap between ROCOv2 and the PMC-15M pretraining data. This means that the retrieval results should not automatically be interpreted as performance on completely unseen images.
-
-Generative AI helped us understand these issues and explore possible explanations, but the experimental outputs and limitations still needed to be examined critically.
+Another limitation was that generated implementations were often difficult to encapsulate, meaning they could not easily be called independently without executing other, unrelated parts of the code.
 
 ## 6. Overall Reflection
 
-Our experience showed that Generative AI can support both the learning and implementation stages of a machine-learning project.
+Our biggest takeaway from Phase 2 is that GenAI is a very powerful tool for prototyping. Whenever we had an idea for a visualization, we could have a working prototype within five minutes and see whether it fit into our overall story.
+If a prototype did not fit, we could quickly discard it. If it did fit, we could incorporate it into our main visualization. Creating a very fast pace to understand more of the inner workings of the model.
 
-It was useful for understanding BiomedCLIP, exploring the datasets, explaining unfamiliar Python code, and transforming pseudocode into more complete implementations.
+GenAI allowed us to create richer and more complex visualizations than what was possible for the group without AI assistance.
+Compared to Group 2 and Phase 1, we did not have to spend as much time understanding the model, dataset. Instead, we could focus on using GenAI for prototyping and generating visualizations. In our opinion, this seems to be a more useful application of GenAI.
 
-At the same time, we learned that generated code can be unnecessarily complex and that AI-generated explanations and suggestions require verification.
-
-Overall, we consider Generative AI a useful assistant during Phase I, but not a replacement for understanding the implementation, evaluating the experimental results, and making independent decisions.
-
+Overall, we think GenAI is a very powerful tool for quickly analyzing and visualizing a model. However, it comes with the caveat that verifying the correctness of the generated visualizations can be very time-consuming. This was obviously much less of a concern for the group that did not use GenAI.
