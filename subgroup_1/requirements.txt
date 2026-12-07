@@ -11,3 +11,5 @@ openTSNE==1.0.4
 scikit-learn==1.9.1
 numpy==2.5.3
 IPython==9.17.1
+dash==4.5.2
+plotly==7.1.0
