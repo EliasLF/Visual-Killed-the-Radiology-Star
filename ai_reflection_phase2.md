@@ -20,6 +20,9 @@ This allowed us to easily generate new ideas for experiments and visualizations 
 
 To our surprise, this worked very well, and we received many new ideas for experiments.
 
+Compared to Group 2, we had an additional brainstorming partner in the form of GenAI. While Group 2 had to rely on their own ideas and those introduced during the lectures, we could use GenAI as an additional source of ideas and inspiration. This resulted in us trying out many more experiments and visualizations than we eventually included in our final report. Group 2, on the other hand, implemented ideas they had already decided to pursue, meaning that most of their implemented ideas also made it into their final report.
+Group 2 had thus a more focused approach, while we had a more exploratory approach.
+
 ## 3. Prototyping and Choosing Visualization Ideas
 
 This approach resulted in a very long list of ideas. Some had already been mentioned in our Phase 1 notes as potential future work, while others were completely new.
@@ -30,11 +33,13 @@ This approach introduced new experiment ideas that we had not thought of beforeh
 
 ## 4. Generating Powerful Visualizations via GenAI
 
-A particularly useful application for us was using GenAI to generate complex, interactive visualizations. In Phase 1, as well as in the group without AI assistance, we had to rely on static visualizations.
+A particularly useful application for us was using GenAI to generate complex, interactive visualizations. In Phase 1, as well as the group without AI assistance, we had to rely on static visualizations. Now, we could implement complex hooks into the model for example.
 
 With GenAI, we were able to create more complex and interactive visualizations that allowed us to explore the model in a much more hands-on way than in Phase 1.
 
-We do not think we would have been able to implement an interactive visualization combining multiple visualization techniques and clustering within the timeframe of this course without GenAI.
+This allowed us to explore saliency maps and deletion tests based on them. Neither was done by the other group, as they would have been very time consuming to implement by hand. 
+Which can be seen since they investigate retrievals by hand 
+
 
 ## 5. Limitations and Critical Evaluation
 
@@ -54,5 +59,7 @@ If a prototype did not fit, we could quickly discard it. If it did fit, we could
 
 GenAI allowed us to create richer and more complex visualizations than what was possible for the group without AI assistance.
 Compared to Group 2 and Phase 1, we did not have to spend as much time understanding the model, dataset. Instead, we could focus on using GenAI for prototyping and generating visualizations. In our opinion, this seems to be a more useful application of GenAI.
+
+For the overall findings, both groups came to similar conclusions, but through different paths. Also each group could explain phenomena that the other group only made assumptions for.
 
 Overall, we think GenAI is a very powerful tool for quickly analyzing and visualizing a model. However, it comes with the caveat that verifying the correctness of the generated visualizations can be very time-consuming. This was obviously much less of a concern for the group that did not use GenAI.
