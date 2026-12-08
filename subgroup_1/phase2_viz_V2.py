@@ -106,17 +106,24 @@ def show_overlay(ax, image, sal, alpha: float = 0.85, contour: bool = False, flo
 
 def plot_saliency_grid(images: Sequence, maps_by_method: Mapping[str, np.ndarray], row_labels: Sequence[str] | None = None,
                        scores: Sequence[float] | None = None, figsize_per: float = 2.3, suptitle: str | None = None, 
-                       contour: bool = False, color: str = "blue"):
+                       contour: bool = False, color: str = "blue", show_original: bool = False):
     """Rows = images, columns = [original] + one column per method (overlay). ``images`` = insp.view(...) crops."""
     methods = list(maps_by_method)
     n = len(images)
-    fig, axes = plt.subplots(n, len(methods), figsize=(figsize_per * len(methods), figsize_per * n + 0.4),
+    fig, axes = plt.subplots(n, len(methods) + (1 if show_original else 0), 
+                             figsize=(figsize_per * (len(methods) + (1 if show_original else 0)), figsize_per * n + 0.4),
                              squeeze=False)
+    if show_original:
+        for i, im in enumerate(images):
+            axes[i, 0].imshow(im)
+            axes[i, 0].set_axis_off()
+            axes[i, 0].set_title("original", fontsize=9.5)
+    offset = 1 if show_original else 0
     for i, im in enumerate(images):
         for j, m in enumerate(methods):
-            show_overlay(axes[i, j], im, maps_by_method[m][i], contour=contour, color=color)
+            show_overlay(axes[i, j + offset], im, maps_by_method[m][i], contour=contour, color=color)
             if i == 0:
-                axes[i, j].set_title(m, fontsize=9.5)
+                axes[i, j + offset].set_title(m, fontsize=9.5)
     if suptitle:
         fig.suptitle(suptitle, x=0.01, ha="left", fontsize=12, fontweight="bold")
     fig.tight_layout()
@@ -683,4 +690,4 @@ def visualize_token_attribution_precomputed(
 
     parts.append(caption[cursor:])
 
-    return html.Div(parts, style={"fontSize": "16px", "lineHeight": 2})
+    return html.Div(parts, style={"lineHeight": 2})

@@ -13,8 +13,15 @@ from io import BytesIO
 import base64
 from distinctipy.distinctipy import get_colors
 
+import json
+from open_clip import create_model_and_transforms, get_tokenizer
+from open_clip.factory import HF_HUB_PREFIX, _MODEL_CONFIGS
+from open_clip.model import CLIP
+from open_clip.tokenizer import HFTokenizer
+from PIL.Image import Image
+from typing import Callable, cast
+
 slider_precision = 0.01
-samples = 4000#len(ds_roco)
 
 #device = "cuda" if torch.cuda.is_available() else "cpu"
 device = "cpu"
@@ -24,63 +31,86 @@ ds_roco = load_from_disk("./datasets/roco/test")
 with open("./datasets/roco/test/cui.pkl", "rb") as f:
     ds_roco_cui: list[str] = pkl.load(f)
 
+samples = 4000#len(ds_roco)
+
+model_name = "biomedclip_local"
+with open("model/biomedclip/open_clip_config.json", "r") as f:
+    config = json.load(f)
+    model_cfg = config["model_cfg"]
+    preprocess_cfg = config["preprocess_cfg"]
+
+
+if (not model_name.startswith(HF_HUB_PREFIX)
+    and model_name not in _MODEL_CONFIGS
+    and config is not None):
+    _MODEL_CONFIGS[model_name] = model_cfg
+
+tokenizer: HFTokenizer = cast(
+    HFTokenizer,
+    get_tokenizer("local-dir:model/biomedclip"),
+)
+
+model, _, preprocess = cast(
+    tuple[CLIP, None, Callable[[Image], torch.Tensor]],
+    create_model_and_transforms(
+    model_name=model_name,
+    pretrained="model/biomedclip/open_clip_pytorch_model.bin",
+    **{f"image_{k}": v for k, v in preprocess_cfg.items()},
+))
+model.to(device)
+
 # loading pre-computed embeddings (i.e. the model applied to images, captions, and concepts of the datasets)
 with open("./datasets/roco/test/image_embeddings.pkl", "rb") as f:
-    roco_image_embeddings: torch.Tensor = pkl.load(f)
+    image_embeddings: np.ndarray = pkl.load(f)[:samples].cpu().detach().numpy()
 with open("./datasets/roco/test/caption_embeddings.pkl", "rb") as f:
-    roco_caption_embeddings: torch.Tensor = pkl.load(f)
+    caption_embeddings: np.ndarray = pkl.load(f)[:samples].cpu().detach().numpy()
 with open("./datasets/roco/test/concept_embeddings.pkl", "rb") as f:
-    roco_concept_embeddings: torch.Tensor = pkl.load(f)
+    concepts_embeddings: np.ndarray = pkl.load(f)[:samples].cpu().detach().numpy()
 with open("./datasets/roco/test/caption_concept_embeddings.pkl", "rb") as f:
-    roco_caption_concept_embeddings: torch.Tensor = pkl.load(f)
+    caption_concept_embeddings: np.ndarray = pkl.load(f)[:samples].cpu().detach().numpy()
 with open("./datasets/roco/test/cui_embeddings.pkl", "rb") as f:
-    roco_cui_embeddings: torch.Tensor = pkl.load(f)
+    roco_cui_embeddings: np.ndarray = pkl.load(f).cpu().detach().numpy()
 with open("./datasets/roco/test/cui_counts.pkl", "rb") as f:
     roco_cui_counts: list[int] = pkl.load(f)
 with open("./datasets/roco/test/umap_image.pkl", "rb") as f:
-    umap_roco_image = pkl.load(f)
+    umap_roco_image: np.ndarray = pkl.load(f)[:samples].copy()
 with open("./datasets/roco/test/umap_caption.pkl", "rb") as f:
-    umap_roco_caption = pkl.load(f)
+    umap_roco_caption: np.ndarray = pkl.load(f)[:samples].copy()
 with open("./datasets/roco/test/tsne_image.pkl", "rb") as f:
-    tsne_roco_image = pkl.load(f)
+    tsne_roco_image: np.ndarray = pkl.load(f)[:samples].copy()
 with open("./datasets/roco/test/tsne_caption.pkl", "rb") as f:
-    tsne_roco_caption = pkl.load(f)
+    tsne_roco_caption: np.ndarray = pkl.load(f)[:samples].copy()
 with open("./datasets/roco/test/pca_image.pkl", "rb") as f:
-    pca_roco_image = pkl.load(f)
+    pca_roco_image: np.ndarray = pkl.load(f)[:samples].copy()
 with open("./datasets/roco/test/pca_caption.pkl", "rb") as f:
-    pca_roco_caption = pkl.load(f)
+    pca_roco_caption: np.ndarray = pkl.load(f)[:samples].copy()
 logit_scale = 85.2322769165039 # taken from model output, seems to be fixed for any model input
 with open("./datasets/roco/test/images_preprocessed.pkl", "rb") as f:
-    roco_images_preprocessed = pkl.load(f)
+    roco_images_preprocessed = pkl.load(f)[:samples].copy()
 with open("./datasets/roco/test/saliency_maps.pkl", "rb") as f:
-    roco_saliency_maps = pkl.load(f)
+    roco_saliency_maps = pkl.load(f)[:samples].copy()
 with open("./datasets/roco/test/umap_roco_pairwise_sim_concepts_cosine.pkl", "rb") as f:
-    umap_roco_pairwise_sim_concepts_cosine = pkl.load(f)
+    umap_roco_pairwise_sim_concepts_cosine = pkl.load(f)[:samples].copy()
 with open("./datasets/roco/test/umap_roco_pairwise_sim_concepts_jaccard.pkl", "rb") as f:
-    umap_roco_pairwise_sim_concepts_jaccard = pkl.load(f)
+    umap_roco_pairwise_sim_concepts_jaccard = pkl.load(f)[:samples].copy()
 with open("./datasets/roco/test/umap_roco_pairwise_sim_image.pkl", "rb") as f:
-    umap_roco_pairwise_sim_image = pkl.load(f)
+    umap_roco_pairwise_sim_image = pkl.load(f)[:samples].copy()
 with open("./datasets/roco/test/umap_roco_pairwise_sim_caption.pkl", "rb") as f:
-    umap_roco_pairwise_sim_caption = pkl.load(f)
+    umap_roco_pairwise_sim_caption = pkl.load(f)[:samples].copy()
 with open("./datasets/roco/test/tsne_pairwise_sim_concepts_cosine.pkl", "rb") as f:
-    tsne_roco_pairwise_sim_concepts_cosine = pkl.load(f)
+    tsne_roco_pairwise_sim_concepts_cosine = pkl.load(f)[:samples].copy()
 with open("./datasets/roco/test/tsne_pairwise_sim_concepts_jaccard.pkl", "rb") as f:
-    tsne_roco_pairwise_sim_concepts_jaccard = pkl.load(f)
+    tsne_roco_pairwise_sim_concepts_jaccard = pkl.load(f)[:samples].copy()
 with open("./datasets/roco/test/tsne_pairwise_sim_image.pkl", "rb") as f:
-    tsne_roco_pairwise_sim_image = pkl.load(f)
+    tsne_roco_pairwise_sim_image = pkl.load(f)[:samples].copy()
 with open("./datasets/roco/test/tsne_pairwise_sim_caption.pkl", "rb") as f:
-    tsne_roco_pairwise_sim_caption = pkl.load(f)
+    tsne_roco_pairwise_sim_caption = pkl.load(f)[:samples].copy()
 roco_caption_saliency = {}
 with open("./datasets/roco/test/text_saliency_ig.pkl", "rb") as f:
-    roco_caption_saliency['ig'] = pkl.load(f)
+    roco_caption_saliency['ig'] = pkl.load(f)[:samples]
 with open("./datasets/roco/test/text_saliency_occlusion.pkl", "rb") as f:
-    roco_caption_saliency['occlusion'] = pkl.load(f)
+    roco_caption_saliency['occlusion'] = pkl.load(f)[:samples]
 
-
-image_embeddings = roco_image_embeddings[:samples].cpu().numpy()
-caption_embeddings = roco_caption_embeddings[:samples].cpu().numpy()
-concepts_embeddings = roco_concept_embeddings[:samples].cpu().numpy()
-caption_concept_embeddings = roco_caption_concept_embeddings[:samples].cpu().numpy()
 indices = np.arange(image_embeddings.shape[0])
 
 image_caption_similarities = np.sum(image_embeddings * caption_embeddings, axis=1)
@@ -121,6 +151,8 @@ app.layout = html.Div(
         dcc.Store(id="selected-point-saliency-image", data=None),
         dcc.Store(id="selected-point-saliency-caption", data=None),
         dcc.Store(id="selected-point-predicted-concepts", data=None),
+        dcc.Store(id="gamma-store", data=None),
+        dcc.Store(id="customtext-store", data=None),
         html.Div(
             [
                 html.Label("Projection:", htmlFor="projection-mode"),
@@ -158,6 +190,9 @@ app.layout = html.Div(
                         {"label": "Diff Image-(Caption+Concepts) Similarity to Image-Concepts", "value": "simdiff_concepts"},
                         {"label": "Concept (most common)", "value": "concept_most_common"},
                         {"label": "Concept (least common)", "value": "concept_least_common"},
+                        {"label": "Image-CustomText Similarity", "value": "similarity_image_customtext"},
+                        {"label": "Predicted Concept", "value": "concept_predicted"},
+                        {"label": "Similarity Image-Concept (least common)", "value": "similarity_concept_least_common"},
                     ],
                     value="similarity_image_caption",
                     multi=False,
@@ -186,6 +221,38 @@ app.layout = html.Div(
         ),
         html.Div(
             [
+                html.Label("Custom Text:", htmlFor="search-input"),
+                dcc.Input(
+                    id="search-input",
+                    type="text",
+                    placeholder="Custom text",
+                    debounce=False,
+                    style={
+                        "flex": "1",
+                        "width": "20vw",
+                        "boxSizing": "border-box",
+                        "height": "48px",
+                        "padding": "12px",
+                        "fontSize": "16px",
+                        "lineHeight": "normal",
+                    },
+                ),
+                html.Button(
+                    "Submit",
+                    id="search-button",
+                    n_clicks=0,
+                    style={"padding": "12px 24px", "fontSize": "16px"},
+                ),
+            ],
+            style={
+                "display": "flex",
+                "alignItems": "center",
+                "gap": "12px",
+                "padding": "12px",
+            },
+        ),
+        html.Div(
+            [
                 html.Label("Filter Image-Caption Similarity:", htmlFor="similarity-range-image-caption"),
                 dcc.RangeSlider(
                     id="similarity-range-image-caption",
@@ -202,7 +269,16 @@ app.layout = html.Div(
                         float(ceil(image_caption_similarities.max()/slider_precision)*slider_precision): 
                             f"{float(ceil(image_caption_similarities.max()/slider_precision)*slider_precision):.2f}",
                     },
-                )
+                ),
+                html.Label("Filter Image-CustomText Similarity:", htmlFor="similarity-range-image-customtext"),
+                dcc.RangeSlider(
+                    id="similarity-range-image-customtext",
+                    min=-1.0,
+                    max=1.0,
+                    step=0.01,
+                    value=[-1.0, 1.0],
+                    marks={-1.0: "-1", 0.0: "0", 1.0: "1"},
+                ),
             ],
             style={
                 "display": "flex",
@@ -304,6 +380,25 @@ app.layout = html.Div(
         ),
         html.Div(
             [
+                html.Label("Gamma:", htmlFor="gamma-slider"),
+                dcc.Slider(
+                    id="gamma-slider",
+                    min=0.,
+                    max=20.,
+                    step=0.01,
+                    value=1.,
+                    marks={0.: "0", 1.: "1", 5.: "5", 10.: "10", 20.: "20"},
+                ),
+            ],
+            style={
+                "display": "flex",
+                "alignItems": "center",
+                "gap": "12px",
+                "padding": "12px",
+            },
+        ),
+        html.Div(
+            [
                 dcc.Graph(
                     id="scatter",
                     config={"responsive": True},
@@ -339,6 +434,7 @@ app.layout = html.Div(
                             ("Image-Caption Similarity", "sim-img-caption", "Click a point"),
                             ("Image-Concepts Similarity", "sim-img-concepts", "Click a point"),
                             ("Image-Caption+Concepts Similarity", "sim-img-captionconcepts", "Click a point"),
+                            ("Image-CustomText Similarity", "sim-img-customtext", "Click a point"),
                         ]
                         ]
                     )
@@ -452,7 +548,48 @@ app.layout = html.Div(
     },
 )
 
+colormap = ['#000000', '#000000']
+@app.callback(
+    Output("gamma-store", "data"),
+    Input("gamma-slider", "value"),
+    State("gamma-store", "data")
+)
+def update_gamma(gamma, prev_gamma):
+    global colormap
+    if gamma is None or gamma <= 0:
+        gamma = 1.0
+    if prev_gamma != gamma:
+        colormap = [
+            f'#{int(r*255):02x}{int(g*255):02x}{int(b*255):02x}' 
+            for r,g,b in px.colors.sample_colorscale('Magma', np.linspace(0, 1, 100) ** gamma, colortype='tuple')
+        ]
+    return gamma
+
+customtext_similarities = np.zeros(len(image_embeddings))
+@app.callback(
+    Output("customtext-store", "data"),
+    Input("search-button", "n_clicks"),
+    Input("search-input", "n_submit"),
+    State("search-input", "value"),
+    State("customtext-store", "data")
+)
+def update_customtext(n_clicks, n_submit, customtext, prev_customtext):
+    global customtext_similarities
+    if customtext is None or len(customtext.strip()) == 0:
+        customtext = ""
+    customtext = customtext.strip()
+    if prev_customtext != customtext:
+        if len(customtext) == 0:
+            customtext_similarities = np.zeros(len(image_embeddings))
+        else:
+            customtext_tokens = tokenizer([customtext], context_length=256).to(device)
+            with torch.no_grad():
+                customtext_text_embedding = model(None, customtext_tokens)[1].cpu().detach().numpy()
+            customtext_similarities = (image_embeddings @ customtext_text_embedding.T).squeeze(1)
+    return customtext
+
 concept_colors = []
+
 @app.callback(
     Output("scatter", "figure"),
     Input("concepts-filter", "value"),
@@ -462,47 +599,61 @@ concept_colors = []
     Input("similarity-range-image-concepts", "value"),
     Input("similarity-range-image-captionconcepts", "value"),
     Input("simdiff-range-caption", "value"),
-    Input("simdiff-range-concepts", "value")
+    Input("simdiff-range-concepts", "value"),
+    Input("similarity-range-image-customtext", "value"),
+    Input("gamma-store", "data"),
+    Input("customtext-store", "data"),
 )
-def update_scatter(selected, color_mode, projection_mode, sim_range_img_caption, sim_range_img_concepts,
-                    sim_range_img_captionconcepts, simdiff_range_caption, simdiff_range_concepts):
-    global concept_colors
+def update_scatter(selected, color_mode: str | None, projection_mode: str | None, sim_range_img_caption: tuple[float, float] | None,
+                    sim_range_img_concepts: tuple[float, float] | None, sim_range_img_captionconcepts: tuple[float, float] | None, 
+                    simdiff_range_caption: tuple[float, float] | None, simdiff_range_concepts: tuple[float, float] | None,
+                    sim_range_img_customtext: tuple[float, float] | None, gamma: float | None,
+                    customtext: str | None):
+    global concept_colors, customtext_similarities, colormap
+    if (
+        color_mode is None or projection_mode is None or sim_range_img_caption is None or sim_range_img_concepts is None or 
+        sim_range_img_captionconcepts is None or simdiff_range_caption is None or simdiff_range_concepts is None or 
+        sim_range_img_customtext is None
+    ):
+        return no_update
+    
     mask = (
         (image_caption_similarities >= sim_range_img_caption[0]) & (image_caption_similarities <= sim_range_img_caption[1]) &
         (image_concepts_similarities >= sim_range_img_concepts[0]) & (image_concepts_similarities <= sim_range_img_concepts[1]) &
         (image_captionconcepts_similarities >= sim_range_img_captionconcepts[0]) & (image_captionconcepts_similarities <= sim_range_img_captionconcepts[1]) &
         (simdiff_caption >= simdiff_range_caption[0]) & (simdiff_caption <= simdiff_range_caption[1]) &
-        (simdiff_concepts >= simdiff_range_concepts[0]) & (simdiff_concepts <= simdiff_range_concepts[1])
+        (simdiff_concepts >= simdiff_range_concepts[0]) & (simdiff_concepts <= simdiff_range_concepts[1]) &
+        (customtext_similarities >= sim_range_img_customtext[0]) & (customtext_similarities <= sim_range_img_customtext[1])
     )
 
     if projection_mode == "umap_image":
-        points = umap_roco_image[:samples]
+        points = umap_roco_image
     elif projection_mode == "umap_caption":
-        points = umap_roco_caption[:samples]
+        points = umap_roco_caption
     elif projection_mode == "tsne_image":
-        points = tsne_roco_image[:samples]
+        points = tsne_roco_image
     elif projection_mode == "tsne_caption":
-        points = tsne_roco_caption[:samples]
+        points = tsne_roco_caption
     elif projection_mode == "pca_image":
-        points = pca_roco_image[:samples]
+        points = pca_roco_image
     elif projection_mode == "pca_caption":
-        points = pca_roco_caption[:samples]
+        points = pca_roco_caption
     elif projection_mode == "umap_concepts_pairwise_sim_jaccard":
-        points = umap_roco_pairwise_sim_concepts_jaccard[:samples]
+        points = umap_roco_pairwise_sim_concepts_jaccard
     elif projection_mode == "umap_concepts_pairwise_sim_cosine":
-        points = umap_roco_pairwise_sim_concepts_cosine[:samples]
+        points = umap_roco_pairwise_sim_concepts_cosine
     elif projection_mode == "tsne_concepts_pairwise_sim_jaccard":
-        points = tsne_roco_pairwise_sim_concepts_jaccard[:samples]
+        points = tsne_roco_pairwise_sim_concepts_jaccard
     elif projection_mode == "tsne_concepts_pairwise_sim_cosine":
-        points = tsne_roco_pairwise_sim_concepts_cosine[:samples]
+        points = tsne_roco_pairwise_sim_concepts_cosine
     elif projection_mode == "umap_image_pairwise_sim":
-        points = umap_roco_pairwise_sim_image[:samples]
+        points = umap_roco_pairwise_sim_image
     elif projection_mode == "umap_caption_pairwise_sim":
-        points = umap_roco_pairwise_sim_caption[:samples]
+        points = umap_roco_pairwise_sim_caption
     elif projection_mode == "tsne_image_pairwise_sim":
-        points = tsne_roco_pairwise_sim_image[:samples]
+        points = tsne_roco_pairwise_sim_image
     elif projection_mode == "tsne_caption_pairwise_sim":
-        points = tsne_roco_pairwise_sim_caption[:samples]
+        points = tsne_roco_pairwise_sim_caption
     else:
         raise NotImplementedError(f"Unknown projection mode: {projection_mode}")
     x_pad = (points[:, 0].max() - points[:, 0].min()) * 0.05
@@ -512,8 +663,10 @@ def update_scatter(selected, color_mode, projection_mode, sim_range_img_caption,
 
     selected_set = {int(concept_id) for concept_id in (selected or [])}
     filtered_concepts = np.full(len(concepts), -1, dtype=int)
-    if selected_set != set(unique_concepts) or color_mode in {"concept_most_common", "concept_least_common"}:
-        choose_concept = min if color_mode == "concept_least_common" else max
+    if selected_set != set(unique_concepts) or color_mode in {
+        "concept_most_common", "concept_least_common", "concept_predicted", "similarity_concept_least_common"
+    }:
+        choose_concept = max if color_mode == "concept_most_common" else min
         for i, row in enumerate(concepts):
             eligible = [int(c) for c in row if int(c) in selected_set]
             if eligible:
@@ -522,25 +675,41 @@ def update_scatter(selected, color_mode, projection_mode, sim_range_img_caption,
                 )
         mask = mask & (filtered_concepts != -1)
 
-    if color_mode in {"similarity_image_caption", "similarity_image_concepts", "similarity_image_captionconcepts", "simdiff_caption", "simdiff_concepts"}:
+    if color_mode in {
+        "similarity_image_caption", "similarity_image_concepts", "similarity_image_captionconcepts", 
+        "simdiff_caption", "simdiff_concepts", "similarity_image_customtext", "similarity_concept_least_common"
+    }:
         if color_mode == "similarity_image_caption":
             similarities = image_caption_similarities
+            masked_similarities = similarities[mask]
         elif color_mode == "similarity_image_concepts":
             similarities = image_concepts_similarities
+            masked_similarities = similarities[mask]
         elif color_mode == "similarity_image_captionconcepts":
             similarities = image_captionconcepts_similarities
+            masked_similarities = similarities[mask]
         elif color_mode == "simdiff_caption":
             similarities = simdiff_caption
+            masked_similarities = similarities[mask]
         elif color_mode == "simdiff_concepts":
             similarities = simdiff_concepts
+            masked_similarities = similarities[mask]
+        elif color_mode == "similarity_image_customtext":
+            similarities = customtext_similarities
+            masked_similarities = similarities[mask]
+        elif color_mode == "similarity_concept_least_common":
+            mask = mask & (filtered_concepts != -1)
+            concept_embeddings = roco_cui_embeddings[filtered_concepts[mask]]
+            similarities = np.sum(image_embeddings[mask] * concept_embeddings, axis=1)
+            masked_similarities = similarities
         else:
             raise NotImplementedError(f"Unknown color mode: {color_mode}")
         fig = px.scatter(
             points[mask],
             x=0,
             y=1,
-            color=similarities[mask],
-            color_continuous_scale="Magma",
+            color=masked_similarities,
+            color_continuous_scale=colormap,
             range_color=[similarities.min(), similarities.max()],
             labels={"color": "Similarity"}
         )
@@ -548,7 +717,7 @@ def update_scatter(selected, color_mode, projection_mode, sim_range_img_caption,
             customdata=indices[mask],
             hovertemplate="%{customdata}<extra></extra>",
         )
-    elif color_mode in {"concept_most_common", "concept_least_common"}:
+    elif color_mode in {"concept_most_common", "concept_least_common", "concept_predicted"}:
         masked_filtered_concepts = filtered_concepts[mask]
         masked_points = points[mask]
         masked_indices = indices[mask]
@@ -557,8 +726,16 @@ def update_scatter(selected, color_mode, projection_mode, sim_range_img_caption,
             key=lambda c: ds_roco_cui_counts[c],
             reverse=True,
         )
+        if unique_filtered_concepts[0] == -1:
+            unique_filtered_concepts = unique_filtered_concepts[1:]
         if len(concept_colors) != len(unique_filtered_concepts):
             concept_colors = get_colors(len(unique_filtered_concepts), n_attempts=10)
+        if color_mode == "concept_predicted":
+            concept_predictions = ((roco_cui_embeddings @ image_embeddings[mask].T)) # (nconcepts, npoints)
+            cui_mask = np.ones(len(ds_roco_cui), dtype=np.bool)
+            cui_mask[unique_filtered_concepts] = False
+            concept_predictions[cui_mask] = -np.inf
+            masked_filtered_concepts = np.argmax(concept_predictions, axis=0) # (npoints,)
 
         fig = go.Figure()
         for i, concept_idx in enumerate(unique_filtered_concepts):
@@ -597,9 +774,14 @@ def select_point(click_data):
 
 
 def normalize(x, min_val, max_val):
+    d = max_val - min_val
+    if d == 0:
+        return float(np.clip((x - min_val), 0, 1))
     return float(np.clip((x - min_val) / (max_val - min_val), 0, 1))
 
 
+prev_customtext_sample = None
+prev_gamma_sample = None
 @app.callback(
     [
         Output("sample-id", "children"),
@@ -609,6 +791,7 @@ def normalize(x, min_val, max_val):
         Output("sample-sim-img-caption", "children"),
         Output("sample-sim-img-concepts", "children"),
         Output("sample-sim-img-captionconcepts", "children"),
+        Output("sample-sim-img-customtext", "children"),
         Output("saliency-maps", "src"),
         Output("saliency-caption-table", "children"),
         Output("concept-predictions-table", "children"),
@@ -628,10 +811,14 @@ def normalize(x, min_val, max_val):
     State("selected-point-info", "data"),
     State("selected-point-saliency-image", "data"),
     State("selected-point-saliency-caption", "data"),
-    State("selected-point-predicted-concepts", "data")
+    State("selected-point-predicted-concepts", "data"),
+    Input("gamma-store", "data"),
+    Input("customtext-store", "data")
 )
 def update_table(selected_point, saliency_contour, saliency_color, details_settings, 
-                 selected_point_info, selected_point_saliency_image, selected_point_saliency_caption, selected_point_predicted_concepts):
+                 selected_point_info, selected_point_saliency_image, selected_point_saliency_caption, selected_point_predicted_concepts,
+                 gamma, customtext):
+    global customtext_similarities, prev_customtext_sample, colormap, prev_gamma_sample
     sample_info_style = Patch()
     sample_info_style['display'] = "table" if "info" in details_settings else "none"
     saliency_maps_container_style = Patch()
@@ -641,7 +828,7 @@ def update_table(selected_point, saliency_contour, saliency_color, details_setti
     concept_predictions_container_style = Patch()
     concept_predictions_container_style['display'] = "block" if "concept-predictions" in details_settings else "none"
     if selected_point is None:
-        return (no_update,)*14 + (sample_info_style, saliency_maps_container_style, saliency_caption_container_style, concept_predictions_container_style)
+        return (no_update,)*15 + (sample_info_style, saliency_maps_container_style, saliency_caption_container_style, concept_predictions_container_style)
     sample_id = no_update
     sample_image = no_update
     sample_caption = no_update
@@ -649,6 +836,7 @@ def update_table(selected_point, saliency_contour, saliency_color, details_setti
     sample_sim_img_caption = no_update
     sample_sim_img_concepts = no_update
     sample_sim_img_captionconcepts = no_update
+    sample_sim_img_customtext = no_update
     sample_saliency_maps = no_update
     sample_saliency_caption = no_update
     sample_concept_predictions = no_update
@@ -658,8 +846,25 @@ def update_table(selected_point, saliency_contour, saliency_color, details_setti
     selected_point_predicted_concepts_return = no_update
 
     concepts = set(ds_roco[selected_point]['concepts_manual'])
-    if "info" in details_settings and selected_point_info != selected_point:
+
+    if "info" in details_settings and (selected_point_info != selected_point or prev_gamma_sample != gamma or prev_customtext_sample != customtext):
+        prev_customtext_sample = customtext
+        prev_gamma_sample = gamma
+        sample_sim_img_customtext = [html.Span(f"{customtext_similarities[selected_point]:.3f}", style={"width": "45px", "display": "inline-block"}),
+            html.Div(
+            style={
+                "display": "inline-block",
+                "marginLeft": "8px",
+                "width": f"{200 * (customtext_similarities[selected_point] + 1) / 2:.1f}px",
+                "height": "12px",
+                "backgroundColor": px.colors.sample_colorscale(
+                    colormap, [normalize(customtext_similarities[selected_point], customtext_similarities.min(), customtext_similarities.max())]
+                )[0],
+            }
+        )]
+    if "info" in details_settings and (selected_point_info != selected_point or prev_gamma_sample != gamma):
         selected_point_info_return = selected_point
+        prev_gamma_sample = gamma
         sample_id = f"{ds_roco[selected_point]['id']} ({selected_point})"
         sample_image = html.Div([html.Img(
             src=pil_to_base64(ds_roco[selected_point]['image']),
@@ -671,7 +876,7 @@ def update_table(selected_point, saliency_contour, saliency_color, details_setti
         )], style={"width": "300px"})
         sample_caption = ds_roco[selected_point]['caption']
         sample_concepts = ", ".join([ds_roco_cui[c] for c in sorted(ds_roco[selected_point]['concepts_manual'], key=lambda x: ds_roco_cui_counts[x], reverse=True)])
-        sample_sim_img_caption = [html.Span(f"{image_caption_similarities[selected_point]:.3f}"),
+        sample_sim_img_caption = [html.Span(f"{image_caption_similarities[selected_point]:.3f}", style={"width": "45px", "display": "inline-block"}),
             html.Div(
             style={
                 "display": "inline-block",
@@ -679,11 +884,11 @@ def update_table(selected_point, saliency_contour, saliency_color, details_setti
                 "width": f"{200 * (image_caption_similarities[selected_point] + 1) / 2:.1f}px",
                 "height": "12px",
                 "backgroundColor": px.colors.sample_colorscale(
-                    "Magma", [normalize(image_caption_similarities[selected_point], *image_caption_similarities_range)]
+                    colormap, [normalize(image_caption_similarities[selected_point], *image_caption_similarities_range)]
                 )[0],
             }
         )]
-        sample_sim_img_concepts = [html.Span(f"{image_concepts_similarities[selected_point]:.3f}"),
+        sample_sim_img_concepts = [html.Span(f"{image_concepts_similarities[selected_point]:.3f}", style={"width": "45px", "display": "inline-block"}),
             html.Div(
             style={
                 "display": "inline-block",
@@ -691,11 +896,11 @@ def update_table(selected_point, saliency_contour, saliency_color, details_setti
                 "width": f"{200 * (image_concepts_similarities[selected_point] + 1) / 2:.1f}px",
                 "height": "12px",
                 "backgroundColor": px.colors.sample_colorscale(
-                    "Magma", [normalize(image_concepts_similarities[selected_point], *image_concepts_similarities_range)]
+                    colormap, [normalize(image_concepts_similarities[selected_point], *image_concepts_similarities_range)]
                 )[0],
             }
         )]
-        sample_sim_img_captionconcepts = [html.Span(f"{image_captionconcepts_similarities[selected_point]:.3f}"),
+        sample_sim_img_captionconcepts = [html.Span(f"{image_captionconcepts_similarities[selected_point]:.3f}", style={"width": "45px", "display": "inline-block"}),
             html.Div(
             style={
                 "display": "inline-block",
@@ -703,7 +908,7 @@ def update_table(selected_point, saliency_contour, saliency_color, details_setti
                 "width": f"{200 * (image_captionconcepts_similarities[selected_point] + 1) / 2:.1f}px",
                 "height": "12px",
                 "backgroundColor": px.colors.sample_colorscale(
-                    "Magma", [normalize(image_captionconcepts_similarities[selected_point], *image_captionconcepts_similarities_range)]
+                    colormap, [normalize(image_captionconcepts_similarities[selected_point], *image_captionconcepts_similarities_range)]
                 )[0],
             }
         )]
@@ -729,11 +934,8 @@ def update_table(selected_point, saliency_contour, saliency_color, details_setti
         ]
     if "concept-predictions" in details_settings and selected_point_predicted_concepts != selected_point:
         selected_point_predicted_concepts_return = selected_point
-        with torch.no_grad():
-            #concept_predictions_image = ((logit_scale * roco_cui_embeddings @ roco_image_embeddings[selected_point].unsqueeze(-1)).squeeze(1)).softmax(dim=-1).cpu().detach().numpy()
-            concept_predictions_image = ((roco_cui_embeddings @ roco_image_embeddings[selected_point].unsqueeze(-1)).squeeze(1)).cpu().detach().numpy()
-            #concept_predictions_caption = ((logit_scale * roco_cui_embeddings @ roco_caption_embeddings[selected_point].unsqueeze(-1)).squeeze(1)).softmax(dim=-1).cpu().detach().numpy()
-            concept_predictions_caption = ((roco_cui_embeddings @ roco_caption_embeddings[selected_point].unsqueeze(-1)).squeeze(1)).cpu().detach().numpy()
+        concept_predictions_image = ((roco_cui_embeddings @ image_embeddings[selected_point][:,None]).squeeze(1))
+        concept_predictions_caption = ((roco_cui_embeddings @ caption_embeddings[selected_point][:,None]).squeeze(1))
         concept_predictions_image_sorted_indices = np.argsort(concept_predictions_image)[::-1]
         concept_predictions_caption_sorted_indices = np.argsort(concept_predictions_caption)[::-1]
         sample_concept_predictions = ([
@@ -759,7 +961,7 @@ def update_table(selected_point, saliency_contour, saliency_color, details_setti
                             "width": f"{200 * (concept_predictions_image[concept_predictions_image_sorted_indices[i]] + 1) / 2:.1f}px",
                             "height": "12px",
                             "backgroundColor": px.colors.sample_colorscale(
-                                "Magma", [normalize(concept_predictions_image[concept_predictions_image_sorted_indices[i]], -1, 1)]
+                                colormap, [normalize(concept_predictions_image[concept_predictions_image_sorted_indices[i]], -1, 1)]
                             )[0],
                         }
                     )
@@ -793,6 +995,7 @@ def update_table(selected_point, saliency_contour, saliency_color, details_setti
         sample_sim_img_caption,
         sample_sim_img_concepts,
         sample_sim_img_captionconcepts,
+        sample_sim_img_customtext,
         sample_saliency_maps,
         sample_saliency_caption,
         sample_concept_predictions,

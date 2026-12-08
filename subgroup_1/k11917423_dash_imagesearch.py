@@ -16,6 +16,8 @@ from typing import Callable, cast
 
 # Load the ROCOv2 test set and precomputed image embeddings.
 ds_roco = load_from_disk("./datasets/roco/test")
+with open("./datasets/roco/test/cui.pkl", "rb") as f:
+    ds_roco_cui: list[str] = pkl.load(f)
 with open("./datasets/roco/test/image_embeddings.pkl", "rb") as f:
     roco_image_embeddings: torch.Tensor = pkl.load(f)
 
@@ -139,6 +141,8 @@ def search_images(n_clicks: int, n_submit: int, search_text: str | None):
                         html.Img(
                             src=image_to_data_uri(ds_roco[image_index]["image"]),
                             alt=f"Search result {image_index + 1}",
+                            title=f"{ds_roco[image_index]["caption"]}\n{ds_roco[image_index]["id"]}\n"
+                                f"{", ".join([ds_roco_cui[c] for c in ds_roco[image_index]["concepts"]])}",
                             style={
                                 "width": "300px",
                                 "height": "300px",
