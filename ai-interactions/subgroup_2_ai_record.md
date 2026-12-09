@@ -1,4 +1,7 @@
-# Generative AI Interaction Log – Subgroup 2 (AI-assisted)
+# Generative AI Interaction Log – Subgroup 2 (Phase 1)
+
+- **Student 1:** Maria Boukhalfa Bennai  K12527614
+- **Student 2:** Moncef Zakaria Belaid  K12455347
 
 ## 1. Tools Used
 
