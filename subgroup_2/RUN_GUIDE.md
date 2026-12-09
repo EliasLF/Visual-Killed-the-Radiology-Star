@@ -10,7 +10,6 @@ Use the updated Phase I notebooks and `Phase2_Subgroup2.ipynb` for the final inv
 | Updated Phase I text-to-image retrieval notebook (filename begins `Phase1_experiment2_`) | Phase I: retrieval behaviour |
 | `Phase2_Subgroup2.ipynb` | Phase II: human-only investigation |
 
-See [Phase I findings](PHASE1_FINDINGS.md) for a selection of existing static figures.
 
 ## Phase I: environment and data
 
