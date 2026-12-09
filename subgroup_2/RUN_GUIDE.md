@@ -13,7 +13,7 @@ Use the updated Phase I notebooks and `Phase2_Subgroup2.ipynb` for the final inv
 
 ## Phase I: environment and data
 
-Use the existing `requirements.txt` and `setup_env.py` in this directory according to the project setup. The contents of these setup files were not checked for this guide.
+Use the existing `requirements.txt` and `setup_env.py` in this directory according to the project setup.
 
 Both Phase I notebooks expect these validation files relative to the notebook working directory:
 
@@ -23,8 +23,6 @@ data/ROCOv2/
     valid_captions.csv
     valid_concepts_manual.csv
 ```
-
-The notebooks read images directly from the ZIP archive. They use the pretrained model `hf-hub:microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224` and a context length of 256. Model files must be available locally or downloaded when first loaded.
 
 ## Phase I: execution order
 
